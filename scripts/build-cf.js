@@ -88,16 +88,7 @@ function build() {
 
   fs.writeFileSync(path.join(OUT_DIR, 'games-manifest.json'), JSON.stringify(manifest, null, 2), 'utf8');
 
-  // 3) Copy Cloudflare Worker + lib modules into dist-cf/_worker.js and dist-cf/_lib/
-  const libOut = path.join(OUT_DIR, '_lib');
-  copyDir(path.join(CF_SRC_DIR, 'lib'), libOut);
-
-  const workerSrc = fs
-    .readFileSync(path.join(CF_SRC_DIR, 'worker.js'), 'utf8')
-    .replace(/from '\.\/lib\//g, "from './_lib/");
-  fs.writeFileSync(path.join(OUT_DIR, '_worker.js'), workerSrc, 'utf8');
-
-  console.log(`✅ Built Cloudflare Pages bundle in dist-cf/ (${manifest.length} games + _worker.js)`);
+  console.log(`✅ Built Cloudflare static assets in dist-cf/ (${manifest.length} games + manifest)`);
 }
 
 build();

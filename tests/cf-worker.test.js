@@ -78,9 +78,10 @@ function createMockAssets(rootDir) {
 }
 
 async function run() {
-  assert.ok(fs.existsSync(path.join(DIST_CF, '_worker.js')), 'dist-cf/_worker.js missing — run npm run build:cf first');
+  const workerPath = path.join(__dirname, '..', 'cloudflare', 'worker.js');
+  assert.ok(fs.existsSync(path.join(DIST_CF, 'games-manifest.json')), 'dist-cf/games-manifest.json missing — run npm run build:cf first');
 
-  const workerMod = await import(pathToFileURL(path.join(DIST_CF, '_worker.js')).href);
+  const workerMod = await import(pathToFileURL(workerPath).href);
   const worker = workerMod.default;
   const db = createMockD1();
   const env = {
