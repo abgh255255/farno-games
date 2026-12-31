@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شرکت در بازی آموزشی — پلتفرم فرنو</title>
+  <link rel="stylesheet" href="/styles/main.css" />
+  <style>
+    .play-wrap {
+      min-height: 100dvh;
+      padding: 24px 16px 48px;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(37, 99, 235, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 82%, rgba(124, 58, 237, 0.12), transparent 36%),
+        var(--bg);
+    }
+    .play-container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .play-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .play-hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #4f46e5 55%, #7c3aed 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 26px 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 14px 36px rgba(37, 99, 235, 0.22);
+    }
+    .play-hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .play-hero-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .play-game-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: #0f172a;
+      display: flex;
+      flex-direction: column;
+    }
+    .play-game-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: #0f172a;
+      color: #fff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      flex-wrap: wrap;
+    }
+    .play-game-iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      display: block;
+      background: #0f172a;
+    }
+    .code-big-input {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      padding: 14px;
+    }
+    .lb-me-row {
+      background: rgba(37, 99, 235, 0.08) !important;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast-container" class="toast-container"></div>
+
+  <div class="play-wrap" id="play-page-shell">
+    <div class="play-container">
+      <div class="play-topbar">
+        <a href="/" class="brand" style="text-decoration: none; color: inherit;">
+          <div class="brand-logo">ف</div>
+          <div>
+            <div class="brand-title">پلتفرم بازی‌ساز آموزشی فرنو</div>
+            <div class="brand-sub">ورود مستقیم دانش‌آموز با لینک بازی</div>
+          </div>
+        </a>
+        <a href="/" class="btn btn-outline btn-sm">👨‍🏫 پنل معلمان</a>
+      </div>
+
+      <!-- View 1: Enter Share Code (when visited at /play without code) -->
+      <section id="play-code-view" class="card hidden" style="max-width: 480px; margin: 40px auto;">
+        <div style="text-align: center; margin-bottom: 18px;">
+          <div style="font-size: 2.8rem; margin-bottom: 6px;">🎮</div>
+          <h1 style="font-size: 1.35rem; font-weight: 800; margin-bottom: 6px;">ورود به بازی آموزشی</h1>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">کد بازی که معلم برای شما ارسال کرده است را وارد کنید.</p>
+        </div>
+        <div id="code-lookup-error" class="alert alert-danger hidden"></div>
+        <form id="code-lookup-form">
+          <div class="form-group">
+            <label class="form-label" for="share-code-input">کد بازی (مثلاً K7M9P2)</label>
+            <input id="share-code-input" class="form-input code-big-input" type="text" dir="ltr" placeholder="K7M9P2" required autocomplete="off" />
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">ادامه و مشاهده بازی</button>
+        </form>
+      </section>
+
+      <!-- View 2: Loading / Error -->
+      <section id="play-status-view" class="card hidden" style="text-align: center; padding: 36px 20px;"></section>
+
+      <!-- View 3: Lobby (Student Name Entry + Leaderboard Preview) -->
+      <section id="play-lobby-view" class="hidden">
+        <div class="play-hero" id="lobby-hero"></div>
+
+        <div class="card" style="margin-bottom: 18px;">
+          <div class="card-header">
+            <h2 class="card-title">🧑‍🎓 مشخصات خود را وارد کنید و شروع کنید</h2>
+          </div>
+          <div id="lobby-error" class="alert alert-danger hidden"></div>
+          <form id="player-start-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="player-name-input">نام و نام خانوادگی *</label>
+                <input id="player-name-input" class="form-input" type="text" placeholder="مثلاً علی رضایی" required minlength="2" maxlength="80" autocomplete="name" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="player-group-input">کلاس / گروه (اختیاری)</label>
+                <input id="player-group-input" class="form-input" type="text" placeholder="مثلاً هشتم ۲" maxlength="60" />
+              </div>
+            </div>
+            <button id="start-play-btn" class="btn btn-primary btn-block" type="submit" style="font-size: 1rem; padding: 13px;">
+              🎮 شروع بازی و ثبت امتیاز
+            </button>
+          </form>
+        </div>
+
+        <div class="card" id="lobby-leaderboard-card">
+          <div class="card-header">
+            <h2 class="card-title">🏆 جدول برترین‌های این بازی</h2>
+            <span id="lobby-attempts-badge" class="badge badge-blue"></span>
+          </div>
+          <div id="lobby-leaderboard-wrap"></div>
+        </div>
+      </section>
+
+      <!-- View 4: Standard Quiz Runner -->
+      <section id="play-quiz-view" class="hidden"></section>
+
+      <!-- View 5: Result & Live Leaderboard -->
+      <section id="play-result-view" class="hidden"></section>
+    </div>
+  </div>
+
+  <!-- Fullscreen Game Iframe Container -->
+  <div id="play-game-overlay" class="play-game-fullscreen hidden">
+    <div class="play-game-bar">
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <strong id="game-bar-title" style="font-size: 0.96rem;">🎮 بازی آموزشی</strong>
+        <span id="game-bar-player" class="badge badge-blue"></span>
+        <span id="game-bar-progress" class="badge badge-purple">در حال اجرا...</span>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button id="game-finish-submit-btn" class="btn btn-success btn-sm" type="button">✓ ثبت امتیاز و پایان</button>
+        <button id="game-exit-btn" class="btn btn-outline btn-sm" style="background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.25);" type="button">انصراف</button>
+      </div>
+    </div>
+    <iframe id="play-game-iframe" class="play-game-iframe" allow="fullscreen; autoplay" allowfullscreen title="بازی آموزشی"></iframe>
+  </div>
+
+  <script src="/scripts/play.js"></script>
+</body>
+</html>

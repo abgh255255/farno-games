@@ -1,0 +1,21 @@
+{
+  "name": "farnu-app",
+  "version": "1.0.0",
+  "description": "سامانه آموزشی دبیرستان متوسطه اول فرنو",
+  "main": "server/app.js",
+  "scripts": {
+    "start": "node --no-warnings server/app.js",
+    "dev": "node --no-warnings --watch server/app.js",
+    "build:cf": "node scripts/build-cf.js",
+    "test": "node --no-warnings tests/api.test.js",
+    "test:cf": "node --no-warnings tests/cf-worker.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.5.0",
+    "xlsx": "^0.18.5"
+  }
+}

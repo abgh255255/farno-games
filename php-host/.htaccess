@@ -1,0 +1,23 @@
+Options -Indexes
+RewriteEngine On
+
+# Pass Authorization header to PHP on shared hosting (cPanel / DirectAdmin / CGI / FastCGI)
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Block direct access to private directories and raw game HTML files
+RewriteRule ^(api-src|data)(/|$) - [F,L]
+RewriteRule ^games/.*\.html$ - [F,L]
+RewriteRule ^\. - [F,L]
+
+# Route all API, /admin, and /join/* requests through index.php
+RewriteRule ^api/ index.php [QSA,L]
+RewriteRule ^admin/?$ index.php [QSA,L]
+RewriteRule ^join(/.*)?$ index.php [QSA,L]
+
+# Serve existing static files (CSS, JS, fonts, audio uploads) directly
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+
+# Fallback to front controller
+RewriteRule ^ index.php [QSA,L]

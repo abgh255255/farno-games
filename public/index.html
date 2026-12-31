@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>پلتفرم بازی‌ساز آموزشی فرنو — ویژه معلمان و دانش‌آموزان</title>
+  <link rel="stylesheet" href="/styles/main.css" />
+</head>
+<body>
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ===== AUTH VIEW ===== -->
+  <section id="auth-view" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div>
+          <div class="emblem">🎮</div>
+          <h1>پلتفرم بازی‌ساز آموزشی فرنو</h1>
+          <p>بدون محدودیت مدرسه — هر معلمی ثبت‌نام می‌کند، بازی آموزشی می‌سازد و با یک لینک برای دانش‌آموزانش می‌فرستد</p>
+        </div>
+        <div class="auth-steps-list">
+          <div class="auth-step-item">
+            <span class="auth-step-num">۱</span>
+            <span>ثبت‌نام رایگان معلم و ورود به داشبورد اختصاصی</span>
+          </div>
+          <div class="auth-step-item">
+            <span class="auth-step-num">۲</span>
+            <span>انتخاب از بین ۱۸ قالب بازی تعاملی و افزودن سوالات</span>
+          </div>
+          <div class="auth-step-item">
+            <span class="auth-step-num">۳</span>
+            <span>ارسال لینک اختصاصی به دانش‌آموزان و ثبت خودکار امتیاز و رتبه‌بندی</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-panel-right">
+      <div class="auth-tabs" style="flex-wrap: wrap;">
+        <button id="tab-login-btn" class="auth-tab active" type="button">🔑 ورود</button>
+        <button id="tab-teacher-register-btn" class="auth-tab" type="button">✨ ثبت‌نام معلم</button>
+        <button id="tab-play-code-btn" class="auth-tab" type="button">🎮 کد بازی</button>
+        <button id="tab-invite-btn" class="auth-tab" type="button">🎟️ کد کلاس</button>
+      </div>
+
+      <div class="auth-body">
+        <div id="auth-error" class="alert alert-danger hidden"></div>
+
+        <!-- Login Form -->
+        <form id="login-form">
+          <div class="form-group">
+            <label class="form-label" for="login-username">نام کاربری / ایمیل / کد دانش‌آموزی</label>
+            <input id="login-username" class="form-input" type="text" dir="auto" placeholder="نام کاربری معلم یا کد دانش‌آموزی" required autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="login-password">رمز عبور</label>
+            <input id="login-password" class="form-input" type="password" dir="ltr" placeholder="••••••••" required autocomplete="current-password" />
+          </div>
+          <button id="login-submit-btn" class="btn btn-primary btn-block" type="submit">ورود به حساب کاربری</button>
+          <div style="text-align: center; margin-top: 12px;">
+            <button id="forgot-help-btn" class="btn btn-ghost btn-sm" type="button">راهنمای ثبت‌نام معلم و ورود دانش‌آموز</button>
+          </div>
+          <div id="forgot-help-box" class="alert alert-info hidden" style="margin-top: 10px; margin-bottom: 0; font-size: 0.84rem;">
+            <strong>راهنمای سریع:</strong>
+            <br />
+            • <strong>معلمان عزیز:</strong> برای ساخت داشبورد و بازی‌های اختصاصی خود، روی تب <strong>«✨ ثبت‌نام معلم»</strong> بزنید.
+            <br />
+            • <strong>دانش‌آموزان:</strong> کافی است لینک بازی معلم را باز کنید یا در تب <strong>«🎮 کد بازی»</strong> کد ۶ رقمی بازی را وارد کنید (بدون نیاز به ثبت‌نام!).
+          </div>
+        </form>
+
+        <!-- Open Teacher Self-Registration Form -->
+        <form id="teacher-register-form" class="hidden">
+          <div class="alert alert-info" style="margin-bottom: 14px; font-size: 0.84rem;">
+            👨‍🏫 بدون محدودیت مدرسه! حساب خود را بسازید، بازی طراحی کنید و لینک آن را در شاد، ایتا یا تلگرام برای دانش‌آموزان بفرستید.
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-fullname">نام و نام خانوادگی *</label>
+            <input id="reg-fullname" class="form-input" type="text" placeholder="مثلاً سارا محمدی" required minlength="2" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-subject">درس یا تخصص (اختیاری)</label>
+            <input id="reg-subject" class="form-input" type="text" placeholder="مثلاً ریاضی، زبان انگلیسی، علوم..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-username">نام کاربری یا ایمیل *</label>
+            <input id="reg-username" class="form-input" type="text" dir="auto" placeholder="مثلاً sara.math یا ایمیل شما" required minlength="3" autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-password">رمز عبور (حداقل ۴ کاراکتر) *</label>
+            <input id="reg-password" class="form-input" type="password" dir="ltr" placeholder="••••••••" required minlength="4" autocomplete="new-password" />
+          </div>
+          <button id="teacher-register-submit-btn" class="btn btn-primary btn-block" type="submit">✓ ساخت داشبورد رایگان معلم</button>
+        </form>
+
+        <!-- Direct Student Play by Game Code Form -->
+        <form id="play-code-form" class="hidden">
+          <div class="alert alert-info" style="margin-bottom: 14px; font-size: 0.85rem;">
+            🎮 برای شرکت در بازی معلم نیازی به ثبت‌نام نیست! کد ۶ کاراکتری بازی را وارد کنید تا مستقیم وارد بازی شوید و امتیازتان ثبت شود.
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="quick-play-code">کد بازی آموزشی</label>
+            <input id="quick-play-code" class="form-input" type="text" dir="ltr" placeholder="مثلاً K7M9P2" required autocomplete="off" style="text-transform: uppercase; letter-spacing: 3px; font-weight: 800; text-align: center; font-size: 1.15rem;" />
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">🎮 ورود مستقیم به بازی</button>
+        </form>
+
+        <!-- Invite Join Form (Mode A: Excel + Class Invite Link & Code) -->
+        <form id="invite-form" class="hidden">
+          <div id="invite-class-banner" class="alert alert-info hidden" style="margin-bottom: 14px; font-size: 0.88rem;"></div>
+
+          <div class="form-group">
+            <label class="form-label" for="invite-code">کد دعوت کلاس</label>
+            <input id="invite-code" class="form-input" type="text" dir="ltr" placeholder="مثلاً K7M9P2" required autocomplete="off" style="text-transform: uppercase; letter-spacing: 1px; font-weight: 700;" />
+            <div class="form-hint">کد دعوتی که مدیر یا دبیر برای کلاس شما ارسال کرده است</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="invite-student-code">کد دانش‌آموزی</label>
+            <input id="invite-student-code" class="form-input" type="text" dir="ltr" placeholder="کد دانش‌آموزی ثبت‌شده در لیست مدرسه" required autocomplete="username" />
+            <div class="form-hint">کد دانش‌آموزی شما باید توسط مدرسه در لیست کلاس ثبت شده باشد</div>
+          </div>
+
+          <button id="invite-submit-btn" class="btn btn-primary btn-block" type="submit">تأیید و الحاق به کلاس</button>
+          <div class="form-hint" style="text-align: center; margin-top: 10px;">
+            پس از الحاق به کلاس، به بخش «پروفایل» هدایت می‌شوید تا رمز عبور شخصی خود را انتخاب کنید.
+          </div>
+        </form>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== STUDENT SHELL ===== -->
+  <div id="student-shell" class="app-shell no-copy-surface hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-logo">ف</div>
+          <div>
+            <div class="brand-title">دبیرستان متوسطه اول فرنو</div>
+            <div class="brand-sub">پنل آموزشی دانش‌آموز</div>
+          </div>
+        </div>
+        <div class="topbar-user">
+          <div class="user-pill">
+            <span id="topbar-fullname">—</span>
+            <span id="topbar-class" class="class-tag">—</span>
+          </div>
+          <button id="topbar-logout-btn" class="btn btn-outline btn-sm" type="button">خروج</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Main Dashboard Tabs -->
+      <div id="student-dashboard-view">
+        <div id="must-set-pass-banner" class="alert alert-info hidden" style="margin-bottom: 16px; border: 2px solid var(--primary); font-weight: 600;">
+          🎉 به کلاس خود خوش آمدید! لطفاً ابتدا در فرم زیر <strong>رمز عبور شخصی</strong> خود را انتخاب کنید تا دسترسی به فعالیت‌ها، بازی‌ها و لیدربورد باز شود.
+        </div>
+
+        <nav class="nav-tabs" aria-label="بخش‌های پنل دانش‌آموز">
+          <button class="nav-tab active" data-tab="activities" type="button">📝 فعالیت‌ها</button>
+          <button class="nav-tab" data-tab="report" type="button">📊 کارنامه</button>
+          <button class="nav-tab" data-tab="leaderboard" type="button">🏆 لیدربورد</button>
+          <button class="nav-tab" data-tab="profile" type="button">👤 پروفایل</button>
+        </nav>
+
+        <!-- TAB 1: ACTIVITIES -->
+        <section id="tab-activities" class="tab-panel">
+          <div class="toolbar">
+            <div class="pill-group" id="activity-filter-pills">
+              <button class="pill-btn active" data-filter="all" type="button">همه فعالیت‌ها</button>
+              <button class="pill-btn" data-filter="pending" type="button">انجام‌نشده</button>
+              <button class="pill-btn" data-filter="completed" type="button">انجام‌شده</button>
+            </div>
+            <input id="activity-search" class="form-input" style="max-width: 260px;" type="search" placeholder="جستجو در عنوان فعالیت‌ها..." />
+          </div>
+          <div id="activities-list" class="activities-grid"></div>
+        </section>
+
+        <!-- TAB 2: REPORT CARD -->
+        <section id="tab-report" class="tab-panel hidden">
+          <div id="report-stats" class="stats-grid"></div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">جزئیات کارنامه فعالیت‌ها</h2>
+            </div>
+            <div id="report-table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: LEADERBOARD -->
+        <section id="tab-leaderboard" class="tab-panel hidden">
+          <div class="toolbar">
+            <div class="pill-group" id="lb-scope-pills">
+              <button class="pill-btn active" data-scope="school" type="button">🏫 کل مدرسه</button>
+              <button class="pill-btn" data-scope="class" type="button">🎒 کلاس من</button>
+            </div>
+            <div class="pill-group" id="lb-sort-pills">
+              <button class="pill-btn active" data-sort="score" type="button">مجموع نمره</button>
+              <button class="pill-btn" data-sort="percentage" type="button">درصد کل</button>
+            </div>
+          </div>
+          <div id="lb-podium" class="podium-grid"></div>
+          <div class="card">
+            <div class="card-header">
+              <h2 id="lb-heading" class="card-title">رتبه‌بندی کل مدرسه</h2>
+            </div>
+            <div id="lb-table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- TAB 4: PROFILE -->
+        <section id="tab-profile" class="tab-panel hidden">
+          <div class="card" style="max-width: 600px; margin: 0 auto 20px;">
+            <div class="card-header">
+              <h2 class="card-title">اطلاعات حساب دانش‌آموز</h2>
+            </div>
+            <div id="profile-content"></div>
+            <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end;">
+              <button id="profile-logout-btn" class="btn btn-danger" type="button">خروج از حساب کاربری</button>
+            </div>
+          </div>
+
+          <div class="card" style="max-width: 600px; margin: 0 auto;">
+            <div class="card-header">
+              <h2 id="profile-pass-title" class="card-title">🔑 تغییر رمز عبور</h2>
+            </div>
+            <form id="student-change-pass-form">
+              <div id="stu-curr-pass-group" class="form-group">
+                <label class="form-label" for="stu-curr-pass">رمز عبور فعلی</label>
+                <input id="stu-curr-pass" class="form-input" type="password" dir="ltr" required autocomplete="current-password" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="stu-new-pass">رمز عبور جدید (حداقل ۴ کاراکتر)</label>
+                <input id="stu-new-pass" class="form-input" type="password" dir="ltr" minlength="4" required autocomplete="new-password" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="stu-confirm-pass">تکرار رمز عبور جدید</label>
+                <input id="stu-confirm-pass" class="form-input" type="password" dir="ltr" minlength="4" required autocomplete="new-password" />
+              </div>
+              <button id="stu-pass-submit-btn" class="btn btn-primary" type="submit">ثبت رمز عبور جدید</button>
+            </form>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===== ACTIVITY RUNNER VIEW ===== -->
+      <section id="activity-runner-view" class="runner-protected hidden">
+        <div id="exam-watermark-layer" class="exam-watermark-layer" aria-hidden="true"></div>
+        <div id="runner-content"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Privacy / Anti-Screenshot Shield -->
+  <div id="privacy-shield" class="privacy-shield hidden">
+    <div class="privacy-shield-card">
+      <div style="font-size: 2.4rem; margin-bottom: 10px;">🛡️</div>
+      <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 8px;">محافظت از محتوای آزمون فعال شد</h2>
+      <p id="privacy-shield-msg" style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 18px;">
+        برای جلوگیری از کپی و اسکرین‌شات، هنگام خروج از پنجره یا فشردن کلیدهای غیرمجاز، متن صفحه مخفی می‌شود.
+      </p>
+      <button id="privacy-shield-resume-btn" class="btn btn-primary" type="button">بازگشت به صفحه</button>
+    </div>
+  </div>
+
+  <script src="/scripts/student/api.js"></script>
+  <script src="/scripts/student/app.js"></script>
+</body>
+</html>

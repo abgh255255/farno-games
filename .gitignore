@@ -1,0 +1,13 @@
+node_modules/
+server/data/
+server/uploads/*
+!server/uploads/.gitkeep
+php-host/data/
+php-host/uploads/*
+storage/
+dist-cf/
+*.db
+*.db-shm
+*.db-wal
+.jwt_secret
+.env
