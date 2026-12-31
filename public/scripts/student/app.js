@@ -191,18 +191,22 @@
 
   function switchAuthTab(mode) {
     showAuthError('');
-    const tabs = {
-      login: { btn: 'tab-login-btn', form: 'login-form' },
-      register: { btn: 'tab-teacher-register-btn', form: 'teacher-register-form' },
-      play: { btn: 'tab-play-code-btn', form: 'play-code-form' },
-      invite: { btn: 'tab-invite-btn', form: 'invite-form' },
-    };
-    Object.entries(tabs).forEach(([key, ids]) => {
-      const btn = document.getElementById(ids.btn);
-      const form = document.getElementById(ids.form);
-      if (btn) btn.classList.toggle('active', key === mode);
-      if (form) form.classList.toggle('hidden', key !== mode);
-    });
+    const loginTab = document.getElementById('tab-login-btn');
+    const inviteTab = document.getElementById('tab-invite-btn');
+    const loginForm = document.getElementById('login-form');
+    const inviteForm = document.getElementById('invite-form');
+
+    if (mode === 'login') {
+      loginTab.classList.add('active');
+      inviteTab.classList.remove('active');
+      loginForm.classList.remove('hidden');
+      inviteForm.classList.add('hidden');
+    } else {
+      inviteTab.classList.add('active');
+      loginTab.classList.remove('active');
+      inviteForm.classList.remove('hidden');
+      loginForm.classList.add('hidden');
+    }
   }
 
   function exitGameFullscreenMode() {
@@ -1450,10 +1454,6 @@
   function bindEvents() {
     document.getElementById('tab-login-btn').addEventListener('click', () => switchAuthTab('login'));
     document.getElementById('tab-invite-btn').addEventListener('click', () => switchAuthTab('invite'));
-    const regTabBtn = document.getElementById('tab-teacher-register-btn');
-    if (regTabBtn) regTabBtn.addEventListener('click', () => switchAuthTab('register'));
-    const playTabBtn = document.getElementById('tab-play-code-btn');
-    if (playTabBtn) playTabBtn.addEventListener('click', () => switchAuthTab('play'));
 
     const forgotBtn = document.getElementById('forgot-help-btn');
     if (forgotBtn) {
@@ -1515,41 +1515,6 @@
         btn.disabled = false;
       }
     });
-
-    const teacherRegForm = document.getElementById('teacher-register-form');
-    if (teacherRegForm) {
-      teacherRegForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        showAuthError('');
-        const btn = document.getElementById('teacher-register-submit-btn');
-        btn.disabled = true;
-        try {
-          const res = await FarnoAPI.registerTeacher({
-            fullname: document.getElementById('reg-fullname').value.trim(),
-            subject: document.getElementById('reg-subject').value.trim(),
-            username: document.getElementById('reg-username').value.trim(),
-            password: document.getElementById('reg-password').value,
-          });
-          FarnoAPI.setToken(res.token);
-          showToast(res.message || 'حساب معلم با موفقیت ساخته شد!', 'success');
-          onAuthenticated(res.user);
-        } catch (err) {
-          showAuthError(err.message);
-        } finally {
-          btn.disabled = false;
-        }
-      });
-    }
-
-    const playCodeForm = document.getElementById('play-code-form');
-    if (playCodeForm) {
-      playCodeForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const code = document.getElementById('quick-play-code').value.trim().toUpperCase();
-        if (!code) return;
-        window.location.href = `/play/${encodeURIComponent(code)}`;
-      });
-    }
 
     document.getElementById('invite-form').addEventListener('submit', async (e) => {
       e.preventDefault();

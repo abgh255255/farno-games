@@ -8,11 +8,7 @@
     "run_worker_first": [
       "/api/*",
       "/games/*",
-      "/play",
-      "/play/*",
       "/admin",
-      "/dashboard",
-      "/teacher",
       "/join",
       "/join/*"
     ]

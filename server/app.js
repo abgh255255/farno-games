@@ -10,7 +10,6 @@ const activitiesRoutes = require('./routes/activities');
 const reportRoutes = require('./routes/report');
 const ladderboardRoutes = require('./routes/ladderboard');
 const adminRoutes = require('./routes/admin');
-const publicPlayRoutes = require('./routes/public-play');
 
 function createApp(options = {}) {
   initDatabase(options.dbPath);
@@ -43,7 +42,6 @@ function createApp(options = {}) {
   app.use('/api', activitiesRoutes);
   app.use('/api', reportRoutes);
   app.use('/api', ladderboardRoutes);
-  app.use('/api', publicPlayRoutes);
   app.use('/api/admin', adminRoutes);
 
   // Health check
@@ -55,14 +53,9 @@ function createApp(options = {}) {
   const publicDir = path.join(__dirname, '..', 'public');
   app.use(express.static(publicDir));
 
-  // Admin & Teacher dashboard clean routes
-  app.get(['/admin', '/dashboard', '/teacher'], (_req, res) => {
+  // Admin panel clean route
+  app.get('/admin', (_req, res) => {
     res.sendFile(path.join(publicDir, 'admin.html'));
-  });
-
-  // Public student game/quiz share link routes
-  app.get(['/play', '/play/:code'], (_req, res) => {
-    res.sendFile(path.join(publicDir, 'play.html'));
   });
 
   // Class invite join clean routes (serve student SPA)

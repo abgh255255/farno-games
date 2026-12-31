@@ -1,5 +1,13 @@
--- Farno Open Teacher Platform — Cloudflare D1 Schema
--- Note: The Worker also runs these CREATE TABLE IF NOT EXISTS statements automatically on first request.
+-- سامانه آموزشی دبیرستان متوسطه اول فرنو — Cloudflare D1 Schema
+-- Note: cloudflare/worker.js creates & migrates all tables automatically on first request.
+
+CREATE TABLE IF NOT EXISTS classes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT UNIQUE NOT NULL,
+  invite_token TEXT UNIQUE,
+  invite_code TEXT,
+  invite_active INTEGER NOT NULL DEFAULT 1
+);
 
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -8,7 +16,11 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash TEXT NOT NULL,
   role TEXT NOT NULL CHECK(role IN ('admin', 'teacher', 'student')),
   class_name TEXT,
-  subject TEXT,
+  student_code TEXT,
+  first_name TEXT,
+  last_name TEXT,
+  father_name TEXT,
+  mobile TEXT,
   is_activated INTEGER NOT NULL DEFAULT 1,
   must_set_password INTEGER NOT NULL DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -22,13 +34,17 @@ CREATE TABLE IF NOT EXISTS activities (
   class_name TEXT,
   audio_url TEXT,
   game_template TEXT,
-  share_code TEXT UNIQUE,
-  public_enabled INTEGER NOT NULL DEFAULT 1,
   time_limit INTEGER NOT NULL DEFAULT 0,
   is_active INTEGER NOT NULL DEFAULT 1,
   max_score REAL NOT NULL DEFAULT 0,
   created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS activity_classes (
+  activity_id INTEGER NOT NULL REFERENCES activities(id) ON DELETE CASCADE,
+  class_name TEXT NOT NULL,
+  PRIMARY KEY (activity_id, class_name)
 );
 
 CREATE TABLE IF NOT EXISTS questions (
@@ -42,17 +58,13 @@ CREATE TABLE IF NOT EXISTS questions (
   score REAL NOT NULL DEFAULT 1
 );
 
-CREATE TABLE IF NOT EXISTS public_attempts (
+CREATE TABLE IF NOT EXISTS attempts (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   activity_id INTEGER NOT NULL REFERENCES activities(id) ON DELETE CASCADE,
-  student_name TEXT NOT NULL,
-  student_group TEXT DEFAULT '',
   answers_json TEXT NOT NULL,
   score REAL NOT NULL,
   max_score REAL NOT NULL,
-  percentage REAL NOT NULL DEFAULT 0,
-  correct_count INTEGER NOT NULL DEFAULT 0,
-  total_questions INTEGER NOT NULL DEFAULT 0,
   submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -61,7 +73,9 @@ CREATE TABLE IF NOT EXISTS app_meta (
   value TEXT NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS idx_activities_created_by ON activities(created_by);
-CREATE INDEX IF NOT EXISTS idx_activities_share_code ON activities(share_code);
+CREATE INDEX IF NOT EXISTS idx_users_role_class ON users(role, class_name);
+CREATE INDEX IF NOT EXISTS idx_activities_active_class ON activities(is_active, class_name);
 CREATE INDEX IF NOT EXISTS idx_questions_activity_order ON questions(activity_id, order_index);
-CREATE INDEX IF NOT EXISTS idx_public_attempts_activity ON public_attempts(activity_id, score DESC, submitted_at ASC);
+CREATE INDEX IF NOT EXISTS idx_attempts_user ON attempts(user_id);
+CREATE INDEX IF NOT EXISTS idx_attempts_activity ON attempts(activity_id);
+CREATE INDEX IF NOT EXISTS idx_activity_classes_class ON activity_classes(class_name);

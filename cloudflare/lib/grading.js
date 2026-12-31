@@ -239,6 +239,33 @@ function validateSingleQuestion(q, activityType, qNum, prefix) {
   };
 }
 
+export function normalizeTargetClasses(rawClassNames, rawClassName) {
+  const source = rawClassNames !== undefined ? rawClassNames : rawClassName;
+  if (source === undefined || source === null || source === '') {
+    return { valid: true, classes: [] };
+  }
+  if (typeof source === 'string') {
+    const trimmed = source.trim();
+    return { valid: true, classes: trimmed ? [trimmed] : [] };
+  }
+  if (Array.isArray(source)) {
+    const seen = new Set();
+    const list = [];
+    for (const item of source) {
+      if (typeof item !== 'string' || !item.trim()) {
+        return { valid: false, classes: [] };
+      }
+      const trimmed = item.trim();
+      if (!seen.has(trimmed)) {
+        seen.add(trimmed);
+        list.push(trimmed);
+      }
+    }
+    return { valid: true, classes: list };
+  }
+  return { valid: false, classes: [] };
+}
+
 export function validateSingleActivity(raw, validGameIds, indexLabel = '') {
   const errors = [];
   const prefix = indexLabel ? `${indexLabel} — ` : '';
@@ -264,6 +291,13 @@ export function validateSingleActivity(raw, validGameIds, indexLabel = '') {
       timeLimit = parsedTime;
     }
   }
+
+  const parsedClasses = normalizeTargetClasses(raw.class_names, raw.class_name);
+  if (!parsedClasses.valid) {
+    errors.push(`${prefix}فیلد کلاس هدف (class_name / class_names) نامعتبر است.`);
+  }
+  const classNames = parsedClasses.classes;
+  const className = classNames.length > 0 ? classNames.join('، ') : null;
 
   const description = typeof raw.description === 'string' ? raw.description.trim() : '';
   const audioUrl = typeof raw.audio_url === 'string' && raw.audio_url.trim() ? raw.audio_url.trim() : null;
@@ -299,6 +333,8 @@ export function validateSingleActivity(raw, validGameIds, indexLabel = '') {
       title: raw.title.trim(),
       description,
       type: activityType,
+      class_name: className,
+      class_names: classNames,
       audio_url: audioUrl,
       game_template: gameTemplate,
       time_limit: timeLimit,

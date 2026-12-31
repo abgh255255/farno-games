@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>پلتفرم بازی‌ساز آموزشی فرنو — ویژه معلمان و دانش‌آموزان</title>
+  <title>سامانه آموزشی دبیرستان متوسطه اول فرنو</title>
   <link rel="stylesheet" href="/styles/main.css" />
 </head>
 <body>
@@ -15,32 +15,30 @@
     <div class="auth-card">
       <div class="auth-header">
         <div>
-          <div class="emblem">🎮</div>
-          <h1>پلتفرم بازی‌ساز آموزشی فرنو</h1>
-          <p>بدون محدودیت مدرسه — هر معلمی ثبت‌نام می‌کند، بازی آموزشی می‌سازد و با یک لینک برای دانش‌آموزانش می‌فرستد</p>
+          <div class="emblem">🎓</div>
+          <h1>دبیرستان متوسطه اول فرنو</h1>
+          <p>سامانه هوشمند فعالیت‌های آموزشی، بازی‌های تعاملی، کارنامه و لیدربورد مدرسه‌ای</p>
         </div>
         <div class="auth-steps-list">
           <div class="auth-step-item">
             <span class="auth-step-num">۱</span>
-            <span>ثبت‌نام رایگان معلم و ورود به داشبورد اختصاصی</span>
+            <span>باز کردن لینک یا وارد کردن کد دعوت کلاس</span>
           </div>
           <div class="auth-step-item">
             <span class="auth-step-num">۲</span>
-            <span>انتخاب از بین ۱۸ قالب بازی تعاملی و افزودن سوالات</span>
+            <span>تأیید هویت با کد دانش‌آموزی ثبت‌شده در مدرسه</span>
           </div>
           <div class="auth-step-item">
             <span class="auth-step-num">۳</span>
-            <span>ارسال لینک اختصاصی به دانش‌آموزان و ثبت خودکار امتیاز و رتبه‌بندی</span>
+            <span>انتخاب رمز عبور شخصی در پروفایل و شروع رقابت</span>
           </div>
         </div>
       </div>
 
       <div class="auth-panel-right">
-      <div class="auth-tabs" style="flex-wrap: wrap;">
-        <button id="tab-login-btn" class="auth-tab active" type="button">🔑 ورود</button>
-        <button id="tab-teacher-register-btn" class="auth-tab" type="button">✨ ثبت‌نام معلم</button>
-        <button id="tab-play-code-btn" class="auth-tab" type="button">🎮 کد بازی</button>
-        <button id="tab-invite-btn" class="auth-tab" type="button">🎟️ کد کلاس</button>
+      <div class="auth-tabs">
+        <button id="tab-login-btn" class="auth-tab active" type="button">ورود به سامانه</button>
+        <button id="tab-invite-btn" class="auth-tab" type="button">🎟️ الحاق با کد دعوت کلاس</button>
       </div>
 
       <div class="auth-body">
@@ -49,8 +47,8 @@
         <!-- Login Form -->
         <form id="login-form">
           <div class="form-group">
-            <label class="form-label" for="login-username">نام کاربری / ایمیل / کد دانش‌آموزی</label>
-            <input id="login-username" class="form-input" type="text" dir="auto" placeholder="نام کاربری معلم یا کد دانش‌آموزی" required autocomplete="username" />
+            <label class="form-label" for="login-username">کد دانش‌آموزی / نام کاربری</label>
+            <input id="login-username" class="form-input" type="text" dir="auto" placeholder="کد دانش‌آموزی یا نام کاربری" required autocomplete="username" />
           </div>
           <div class="form-group">
             <label class="form-label" for="login-password">رمز عبور</label>
@@ -58,51 +56,15 @@
           </div>
           <button id="login-submit-btn" class="btn btn-primary btn-block" type="submit">ورود به حساب کاربری</button>
           <div style="text-align: center; margin-top: 12px;">
-            <button id="forgot-help-btn" class="btn btn-ghost btn-sm" type="button">راهنمای ثبت‌نام معلم و ورود دانش‌آموز</button>
+            <button id="forgot-help-btn" class="btn btn-ghost btn-sm" type="button">نام کاربری یا رمز عبور را فراموش کرده‌اید؟</button>
           </div>
           <div id="forgot-help-box" class="alert alert-info hidden" style="margin-top: 10px; margin-bottom: 0; font-size: 0.84rem;">
-            <strong>راهنمای سریع:</strong>
+            <strong>راهنمای ورود و بازیابی حساب کاربری:</strong>
             <br />
-            • <strong>معلمان عزیز:</strong> برای ساخت داشبورد و بازی‌های اختصاصی خود، روی تب <strong>«✨ ثبت‌نام معلم»</strong> بزنید.
+            • اگر اولین بار است که وارد می‌شوید، روی تب <strong>«الحاق با کد دعوت کلاس»</strong> بزنید و با کد دعوت کلاس و کد دانش‌آموزی خود ملحق شوید.
             <br />
-            • <strong>دانش‌آموزان:</strong> کافی است لینک بازی معلم را باز کنید یا در تب <strong>«🎮 کد بازی»</strong> کد ۶ رقمی بازی را وارد کنید (بدون نیاز به ثبت‌نام!).
+            • در صورت فراموشی رمز عبور، به <strong>مدیر سامانه مدرسه</strong> اطلاع دهید تا رمز عبور جدید برایتان تنظیم کند.
           </div>
-        </form>
-
-        <!-- Open Teacher Self-Registration Form -->
-        <form id="teacher-register-form" class="hidden">
-          <div class="alert alert-info" style="margin-bottom: 14px; font-size: 0.84rem;">
-            👨‍🏫 بدون محدودیت مدرسه! حساب خود را بسازید، بازی طراحی کنید و لینک آن را در شاد، ایتا یا تلگرام برای دانش‌آموزان بفرستید.
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="reg-fullname">نام و نام خانوادگی *</label>
-            <input id="reg-fullname" class="form-input" type="text" placeholder="مثلاً سارا محمدی" required minlength="2" />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="reg-subject">درس یا تخصص (اختیاری)</label>
-            <input id="reg-subject" class="form-input" type="text" placeholder="مثلاً ریاضی، زبان انگلیسی، علوم..." />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="reg-username">نام کاربری یا ایمیل *</label>
-            <input id="reg-username" class="form-input" type="text" dir="auto" placeholder="مثلاً sara.math یا ایمیل شما" required minlength="3" autocomplete="username" />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="reg-password">رمز عبور (حداقل ۴ کاراکتر) *</label>
-            <input id="reg-password" class="form-input" type="password" dir="ltr" placeholder="••••••••" required minlength="4" autocomplete="new-password" />
-          </div>
-          <button id="teacher-register-submit-btn" class="btn btn-primary btn-block" type="submit">✓ ساخت داشبورد رایگان معلم</button>
-        </form>
-
-        <!-- Direct Student Play by Game Code Form -->
-        <form id="play-code-form" class="hidden">
-          <div class="alert alert-info" style="margin-bottom: 14px; font-size: 0.85rem;">
-            🎮 برای شرکت در بازی معلم نیازی به ثبت‌نام نیست! کد ۶ کاراکتری بازی را وارد کنید تا مستقیم وارد بازی شوید و امتیازتان ثبت شود.
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="quick-play-code">کد بازی آموزشی</label>
-            <input id="quick-play-code" class="form-input" type="text" dir="ltr" placeholder="مثلاً K7M9P2" required autocomplete="off" style="text-transform: uppercase; letter-spacing: 3px; font-weight: 800; text-align: center; font-size: 1.15rem;" />
-          </div>
-          <button class="btn btn-primary btn-block" type="submit">🎮 ورود مستقیم به بازی</button>
         </form>
 
         <!-- Invite Join Form (Mode A: Excel + Class Invite Link & Code) -->

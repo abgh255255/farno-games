@@ -125,24 +125,6 @@ const AdminAPI = (() => {
       return request('/api/admin/upload-audio', { method: 'POST', body: form });
     },
     getAttempts: (activityId) => request(`/api/admin/attempts/${activityId}`),
-    getPublicAttempts: (activityId) => request(`/api/admin/activities/${activityId}/public-attempts`),
-    deletePublicAttempt: (attemptId) =>
-      request(`/api/admin/public-attempts/${attemptId}`, { method: 'DELETE' }),
-    regenerateShareCode: (activityId) =>
-      request(`/api/admin/activities/${activityId}/regenerate-share-code`, { method: 'POST' }),
-    downloadPublicAttemptsExcel: async (activityId) => {
-      const token = getToken();
-      const res = await fetch(`/api/admin/activities/${activityId}/public-attempts/export`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || 'خطا در دانلود فایل امتیازات');
-      }
-      const contentType = res.headers.get('content-type') || '';
-      const ext = contentType.includes('csv') ? 'csv' : 'xlsx';
-      return { blob: await res.blob(), ext };
-    },
     getLeaderboard: (className, sort = 'score') => {
       const params = new URLSearchParams();
       if (className) params.set('class_name', className);

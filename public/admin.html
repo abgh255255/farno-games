@@ -15,7 +15,7 @@
         <div class="brand-logo">ف</div>
         <div>
           <div id="panel-brand-title" class="brand-title">پنل مدیریت سامانه فرنو</div>
-          <div id="panel-brand-sub" class="brand-sub">پلتفرم بازی‌ساز آموزشی فرنو</div>
+          <div class="brand-sub">دبیرستان متوسطه اول فرنو</div>
         </div>
       </div>
 
@@ -23,10 +23,10 @@
         <button class="nav-tab active" data-section="dashboard" type="button">📊 داشبورد</button>
         <button class="nav-tab admin-only-el" data-section="teachers" type="button">👨‍🏫 مدیریت دبیران</button>
         <button class="nav-tab admin-only-el" data-section="classes" type="button">🏫 مدیریت کلاس‌ها</button>
-        <button class="nav-tab" data-section="activities" type="button">🎮 بازی‌ها و فعالیت‌ها</button>
-        <button class="nav-tab" data-section="create" type="button">➕ ساخت بازی / فعالیت</button>
-        <button class="nav-tab admin-only-el" data-section="students" type="button">👨‍🎓 دانش‌آموزان</button>
-        <button class="nav-tab" data-section="attempts" type="button">🏆 امتیازات و پاسخ‌نامه‌ها</button>
+        <button class="nav-tab" data-section="activities" type="button">📚 مدیریت فعالیت‌ها</button>
+        <button class="nav-tab" data-section="create" type="button">➕ ساخت فعالیت</button>
+        <button class="nav-tab" data-section="students" type="button">👨‍🎓 دانش‌آموزان</button>
+        <button class="nav-tab" data-section="attempts" type="button">📋 پاسخ‌نامه‌ها</button>
       </nav>
 
       <div class="admin-sidebar-footer">
@@ -44,19 +44,7 @@
       <section id="sec-dashboard" class="admin-section">
         <div id="admin-stats-grid" class="stats-grid"></div>
 
-        <!-- Teacher Open-Platform Quick Panel -->
-        <div id="teacher-dashboard-panel" class="card hidden" style="margin-bottom: 20px;">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">🏆 آخرین امتیازات ثبت‌شده دانش‌آموزان در بازی‌های شما</h2>
-              <div class="form-hint">هر دانش‌آموزی که لینک بازی شما را باز کند و بازی را تمام کند، امتیازش لحظه‌ای اینجا ثبت می‌شود.</div>
-            </div>
-            <button id="teacher-quick-create-btn" class="btn btn-primary btn-sm" type="button">➕ ساخت بازی جدید</button>
-          </div>
-          <div id="teacher-recent-attempts-wrap"></div>
-        </div>
-
-        <div id="school-dashboard-panels" class="form-row admin-only-el" style="align-items: start;">
+        <div class="form-row" style="align-items: start;">
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">آمار تفکیکی کلاس‌ها</h2>
@@ -213,7 +201,7 @@
               </div>
             </div>
 
-            <div class="form-group admin-only-el">
+            <div class="form-group">
               <label class="form-label">کلاس‌های هدف (یک یا چند کلاس انتخاب کنید، یا «همه کلاس‌ها»)</label>
               <div id="m-classes-picker" class="class-picker"></div>
             </div>
@@ -371,7 +359,6 @@
               <select id="attempts-activity-select" class="form-select" style="min-width: 260px; padding: 7px 12px;">
                 <option value="">یک فعالیت انتخاب کنید...</option>
               </select>
-              <button id="export-public-xlsx-btn" class="btn btn-success btn-sm hidden" type="button">📊 دانلود اکسل امتیازات (.xlsx)</button>
               <button id="export-csv-btn" class="btn btn-outline btn-sm hidden" type="button">📥 خروجی CSV</button>
             </div>
           </div>
@@ -428,7 +415,7 @@
             <label class="form-label" for="edit-desc">توضیح کوتاه</label>
             <textarea id="edit-desc" class="form-textarea" style="min-height: 70px;"></textarea>
           </div>
-          <div class="form-group admin-only-el">
+          <div class="form-group">
             <label class="form-label">کلاس‌های هدف (یک یا چند کلاس دلخواه یا «همه کلاس‌ها»)</label>
             <div id="edit-classes-picker" class="class-picker"></div>
           </div>
@@ -513,43 +500,6 @@
           <span class="badge badge-amber">حالت آزمایشی — نمره‌ای در کارنامه ثبت نمی‌شود</span>
         </div>
         <div id="act-test-body"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== SHARE LINK MODAL ===== -->
-  <div id="share-link-modal" class="modal-backdrop hidden">
-    <div class="modal-box" style="max-width: 540px;">
-      <div class="modal-header">
-        <h3 id="share-modal-title" style="font-weight: 800;">🔗 اشتراک‌گذاری بازی با دانش‌آموزان</h3>
-        <button id="share-modal-close" class="btn btn-ghost btn-sm" type="button">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="alert alert-success" style="margin-bottom: 14px;">
-          این لینک را در شاد، ایتا، تلگرام یا واتس‌اپ برای دانش‌آموزانتان بفرستید. دانش‌آموز فقط نامش را وارد می‌کند، بازی می‌کند و امتیازش در داشبورد شما ثبت می‌شود!
-        </div>
-        <div class="form-group">
-          <label class="form-label">لینک مستقیم ورود به بازی</label>
-          <div style="display: flex; gap: 8px;">
-            <input id="share-modal-url" class="form-input" type="text" dir="ltr" readonly />
-            <button id="share-modal-copy-url" class="btn btn-primary btn-sm" type="button">🔗 کپی لینک</button>
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">کد کوتاه بازی (برای ورود از صفحه اصلی)</label>
-          <div style="display: flex; gap: 8px; align-items: center;">
-            <code id="share-modal-code" dir="ltr" style="font-size: 1.35rem; font-weight: 800; letter-spacing: 3px; padding: 8px 16px; background: var(--surface-alt, #f1f5f9); border-radius: 10px;"></code>
-            <button id="share-modal-copy-code" class="btn btn-outline btn-sm" type="button">📋 کپی کد</button>
-            <button id="share-modal-regen" class="btn btn-ghost btn-sm" type="button">🔄 کد جدید</button>
-          </div>
-        </div>
-      </div>
-      <div class="modal-footer" style="justify-content: space-between; flex-wrap: wrap;">
-        <div style="display: flex; gap: 8px;">
-          <button id="share-modal-copy-msg" class="btn btn-success btn-sm" type="button">📨 کپی متن آماده برای دانش‌آموزان</button>
-          <a id="share-modal-open-link" href="#" target="_blank" rel="noopener" class="btn btn-outline btn-sm">↗️ باز کردن صفحه بازی</a>
-        </div>
-        <button id="share-modal-done" class="btn btn-outline btn-sm" type="button">بستن</button>
       </div>
     </div>
   </div>

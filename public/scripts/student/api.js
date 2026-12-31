@@ -49,7 +49,6 @@ const FarnoAPI = (() => {
     getGames: () => request('/api/games'),
     getInviteInfo: (token) => request(`/api/invite/${encodeURIComponent(token)}`),
     joinByInvite: (payload) => request('/api/invite/join', { method: 'POST', body: payload }),
-    registerTeacher: (payload) => request('/api/teachers/register', { method: 'POST', body: payload }),
     login: (payload) => request('/api/login', { method: 'POST', body: payload }),
     me: () => request('/api/me'),
     changePassword: (currentPassword, newPassword) =>

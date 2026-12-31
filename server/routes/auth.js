@@ -42,63 +42,6 @@ router.post('/register', (_req, res) => {
   });
 });
 
-// POST /api/teachers/register — open self-registration for any teacher (no school limit!)
-router.post('/teachers/register', (req, res) => {
-  const body = req.body || {};
-  const fullname = typeof body.fullname === 'string' ? body.fullname.trim().replace(/\s+/g, ' ') : '';
-  const rawUsername = typeof body.username === 'string' ? body.username.trim() : '';
-  const password = typeof body.password === 'string' ? body.password : '';
-  const subject = typeof body.subject === 'string' ? body.subject.trim().slice(0, 80) : null;
-
-  if (!fullname || fullname.length < 2) {
-    return res.status(400).json({ error: 'نام و نام خانوادگی معلم باید حداقل ۲ کاراکتر باشد.' });
-  }
-
-  const normalizedUsername = normalizeUsername(rawUsername);
-  if (!normalizedUsername || normalizedUsername.length < 3) {
-    return res.status(400).json({ error: 'نام کاربری یا ایمیل باید حداقل ۳ کاراکتر باشد.' });
-  }
-  if (normalizedUsername.length > 80) {
-    return res.status(400).json({ error: 'نام کاربری نباید بیش از ۸۰ کاراکتر باشد.' });
-  }
-  if (password.length < 4) {
-    return res.status(400).json({ error: 'رمز عبور باید حداقل ۴ کاراکتر باشد.' });
-  }
-
-  const db = getDb();
-  const exists = db
-    .prepare('SELECT id FROM users WHERE LOWER(username) = ?')
-    .get(normalizedUsername);
-  if (exists) {
-    return res.status(409).json({ error: 'این نام کاربری یا ایمیل قبلاً ثبت شده است. لطفاً وارد شوید یا نام کاربری دیگری انتخاب کنید.' });
-  }
-
-  const passwordHash = bcrypt.hashSync(password, 10);
-  const insertRes = db
-    .prepare(
-      `INSERT INTO users (fullname, username, password_hash, role, class_name, subject, is_activated, must_set_password)
-       VALUES (?, ?, ?, 'teacher', NULL, ?, 1, 0)`
-    )
-    .run(fullname, normalizedUsername, passwordHash, subject || null);
-
-  const user = db
-    .prepare(
-      `SELECT id, fullname, username, role, class_name, student_code, father_name, mobile, subject,
-              COALESCE(is_activated, 1) AS is_activated,
-              COALESCE(must_set_password, 0) AS must_set_password,
-              created_at
-       FROM users WHERE id = ?`
-    )
-    .get(Number(insertRes.lastInsertRowid));
-
-  const token = signToken(user);
-  return res.status(201).json({
-    message: 'حساب معلم با موفقیت ساخته شد! به داشبورد خود خوش آمدید.',
-    token,
-    user: serializeUser(user),
-  });
-});
-
 // GET /api/invite/:token — resolve class invite link metadata (does NOT expose invite_code)
 router.get('/invite/:token', (req, res) => {
   const token = typeof req.params.token === 'string' ? req.params.token.trim().toLowerCase() : '';

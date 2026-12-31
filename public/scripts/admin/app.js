@@ -220,7 +220,6 @@
     testSession: null,
     teachers: [],
     resetPasswordRole: 'student',
-    shareModalActivity: null,
   };
 
   function isAdmin() {
@@ -617,29 +616,6 @@
     return `${window.location.origin}/join/${encodeURIComponent(inviteToken || '')}`;
   }
 
-  function buildActivityPlayUrl(shareCode) {
-    return `${window.location.origin}/play/${encodeURIComponent(shareCode || '')}`;
-  }
-
-  function openShareLinkModal(act) {
-    if (!act || !act.share_code) {
-      showToast('کد اشتراک‌گذاری برای این بازی یافت نشد.', 'error');
-      return;
-    }
-    state.shareModalActivity = act;
-    const url = buildActivityPlayUrl(act.share_code);
-    document.getElementById('share-modal-title').textContent = `🔗 اشتراک‌گذاری «${act.title}»`;
-    document.getElementById('share-modal-url').value = url;
-    document.getElementById('share-modal-code').textContent = act.share_code;
-    document.getElementById('share-modal-open-link').href = url;
-    document.getElementById('share-link-modal').classList.remove('hidden');
-  }
-
-  function closeShareLinkModal() {
-    state.shareModalActivity = null;
-    document.getElementById('share-link-modal').classList.add('hidden');
-  }
-
   function renderAdminClasses() {
     const wrap = document.getElementById('admin-classes-table');
     if (state.adminClasses.length === 0) {
@@ -958,130 +934,32 @@
   async function loadDashboard() {
     const statsGrid = document.getElementById('admin-stats-grid');
     const breakdownWrap = document.getElementById('class-breakdown-wrap');
-    const teacherPanel = document.getElementById('teacher-dashboard-panel');
-    const teacherRecentWrap = document.getElementById('teacher-recent-attempts-wrap');
 
     try {
       const stats = await AdminAPI.getStats();
       state.classes = stats.classes || [];
       populateClassSelects();
 
-      if (!isAdmin()) {
-        // Teacher Open-Platform Dashboard
-        statsGrid.innerHTML = `
-          <div class="stat-card">
-            <div class="stat-icon purple">🎮</div>
-            <div>
-              <div class="stat-value">${toFaNum(stats.activities)} <span style="font-size: 0.85rem; color: var(--success);">(${toFaNum(stats.active_activities)} فعال)</span></div>
-              <div class="stat-label">بازی‌ها و فعالیت‌های من</div>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon blue">🧑‍🎓</div>
-            <div>
-              <div class="stat-value">${toFaNum(stats.public_players || 0)}</div>
-              <div class="stat-label">دانش‌آموزان شرکت‌کننده</div>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon green">🏆</div>
-            <div>
-              <div class="stat-value">${toFaNum((stats.public_attempts || 0) + (stats.attempts || 0))}</div>
-              <div class="stat-label">کل امتیازهای ثبت‌شده</div>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon amber">📊</div>
-            <div>
-              <div class="stat-value">${toFaNum(stats.avg_percentage)}٪</div>
-              <div class="stat-label">میانگین عملکرد دانش‌آموزان</div>
-            </div>
-          </div>
-        `;
-
-        if (teacherPanel) teacherPanel.classList.remove('hidden');
-        const recent = stats.recent_public_attempts || [];
-        if (teacherRecentWrap) {
-          if (recent.length === 0) {
-            teacherRecentWrap.innerHTML = `
-              <div class="empty-state" style="padding: 28px 16px;">
-                <div class="empty-icon">🚀</div>
-                <h3>هنوز دانش‌آموزی از طریق لینک بازی شرکت نکرده است</h3>
-                <p>اولین بازی آموزشی خود را بسازید و لینک اختصاصی آن را برای دانش‌آموزانتان بفرستید!</p>
-              </div>
-            `;
-          } else {
-            teacherRecentWrap.innerHTML = `
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>دانش‌آموز</th>
-                      <th>کلاس / گروه</th>
-                      <th>نام بازی / فعالیت</th>
-                      <th>امتیاز</th>
-                      <th>درصد</th>
-                      <th>زمان ثبت</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${recent
-                      .map(
-                        (r) => `
-                      <tr>
-                        <td><strong>${esc(r.student_name)}</strong></td>
-                        <td>${esc(r.student_group || '—')}</td>
-                        <td><button class="btn btn-ghost btn-sm open-recent-act-btn" data-id="${r.activity_id}" type="button">${esc(r.activity_title)}</button></td>
-                        <td><strong>${toFaNum(r.score)}</strong> از ${toFaNum(r.max_score)}</td>
-                        <td><span class="badge ${r.percentage >= 70 ? 'badge-green' : 'badge-amber'}">${toFaNum(r.percentage)}٪</span></td>
-                        <td>${formatDate(r.submitted_at)}</td>
-                      </tr>
-                    `
-                      )
-                      .join('')}
-                  </tbody>
-                </table>
-              </div>
-            `;
-            teacherRecentWrap.querySelectorAll('.open-recent-act-btn').forEach((btn) => {
-              btn.addEventListener('click', () => {
-                const id = Number(btn.dataset.id);
-                switchSection('attempts');
-                setTimeout(() => {
-                  const sel = document.getElementById('attempts-activity-select');
-                  if (sel) {
-                    sel.value = String(id);
-                    loadAttemptsForActivity(id);
-                  }
-                }, 120);
-              });
-            });
-          }
-        }
-        return;
-      }
-
-      if (teacherPanel) teacherPanel.classList.add('hidden');
       statsGrid.innerHTML = `
         <div class="stat-card">
           <div class="stat-icon blue">👨‍🎓</div>
           <div>
             <div class="stat-value">${toFaNum(stats.students)}</div>
-            <div class="stat-label">دانش‌آموزان مدرسه‌ای (${toFaNum(stats.teachers || 0)} معلم)</div>
+            <div class="stat-label">دانش‌آموزان ثبت‌نام‌شده</div>
           </div>
         </div>
         <div class="stat-card">
           <div class="stat-icon purple">📚</div>
           <div>
             <div class="stat-value">${toFaNum(stats.activities)} <span style="font-size: 0.85rem; color: var(--success);">(${toFaNum(stats.active_activities)} فعال)</span></div>
-            <div class="stat-label">کل بازی‌ها و فعالیت‌ها</div>
+            <div class="stat-label">کل فعالیت‌ها</div>
           </div>
         </div>
         <div class="stat-card">
           <div class="stat-icon green">📝</div>
           <div>
-            <div class="stat-value">${toFaNum((stats.attempts || 0) + (stats.public_attempts || 0))}</div>
-            <div class="stat-label">کل امتیازهای ثبت‌شده (${toFaNum(stats.public_attempts || 0)} لینک عمومی)</div>
+            <div class="stat-value">${toFaNum(stats.attempts)}</div>
+            <div class="stat-label">پاسخ‌نامه‌های ثبت‌شده</div>
           </div>
         </div>
         <div class="stat-card">
@@ -1252,11 +1130,11 @@
         <table>
           <thead>
             <tr>
-              <th>عنوان بازی / فعالیت</th>
-              <th>نوع و قالب</th>
-              <th>لینک اشتراک دانش‌آموز</th>
+              <th>عنوان فعالیت</th>
+              <th>نوع</th>
+              <th>کلاس</th>
               <th>سوالات / بارم</th>
-              <th>امتیازهای ثبت‌شده</th>
+              <th>شرکت‌کنندگان</th>
               <th>وضعیت</th>
               <th>عملیات</th>
             </tr>
@@ -1265,14 +1143,12 @@
             ${list
               .map((a) => {
                 const canManage = isAdmin() || (state.user && a.created_by === state.user.id);
-                const totalPlayers = (a.public_participant_count || 0) + (a.participant_count || 0);
-                const totalPlays = (a.public_attempt_count || 0) + (a.attempt_count || 0);
                 return `
               <tr>
                 <td>
                   <strong>${esc(a.title)}</strong>
                   <div style="font-size: 0.76rem; color: var(--text-muted);">
-                    👨‍🏫 طراح: ${esc(a.creator_name || 'معلم')} • ${a.time_limit > 0 ? `⏱ ${toFaNum(a.time_limit)} ثانیه` : '⏱ زمان آزاد'}
+                    👨‍🏫 طراح: ${esc(a.creator_name || 'مدیر سامانه')} • ${a.time_limit > 0 ? `⏱ ${toFaNum(a.time_limit)} ثانیه` : '⏱ زمان آزاد'}
                   </div>
                 </td>
                 <td>
@@ -1281,17 +1157,11 @@
                     ${a.game_template ? gameBadge(a.game_template) : ''}
                   </div>
                 </td>
-                <td>
-                  <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                    <code dir="ltr" style="font-weight: 800; padding: 2px 8px; background: var(--surface-alt, #f1f5f9); border-radius: 6px; letter-spacing: 1px;">${esc(a.share_code || '—')}</code>
-                    <button class="btn btn-primary btn-sm copy-share-link-btn" data-id="${a.id}" type="button" title="کپی لینک مستقیم بازی">🔗 کپی لینک</button>
-                    <button class="btn btn-outline btn-sm open-share-modal-btn" data-id="${a.id}" type="button" title="اشتراک‌گذاری و کد بازی">📨 اشتراک</button>
-                  </div>
-                </td>
+                <td>${renderClassBadges(a.class_names, a.class_name)}</td>
                 <td>${toFaNum(a.question_count)} سوال / <strong>${toFaNum(a.max_score)}</strong></td>
                 <td>
-                  <strong>${toFaNum(totalPlayers)}</strong> دانش‌آموز (${toFaNum(totalPlays)} بار)
-                  ${a.public_attempt_count > 0 ? `<div style="font-size: 0.76rem; color: var(--text-muted);">میانگین لینک: ${toFaNum(a.public_avg_percentage)}٪</div>` : ''}
+                  <strong>${toFaNum(a.participant_count)}</strong> نفر
+                  ${a.participant_count > 0 ? `<div style="font-size: 0.76rem; color: var(--text-muted);">میانگین: ${toFaNum(a.avg_percentage)}٪</div>` : ''}
                 </td>
                 <td>
                   ${
@@ -1302,9 +1172,9 @@
                 </td>
                 <td>
                   <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                    <button class="btn btn-outline btn-sm view-attempts-btn" data-id="${a.id}" type="button">🏆 امتیازات</button>
-                    ${a.game_template ? `<button class="btn btn-outline btn-sm preview-game-btn" data-id="${a.id}" type="button">🎮 تست بازی</button>` : ''}
-                    <button class="btn btn-outline btn-sm test-act-btn" data-id="${a.id}" type="button">👁️ سوالات</button>
+                    <button class="btn btn-outline btn-sm test-act-btn" data-id="${a.id}" type="button">👁️ مشاهده و تست</button>
+                    ${a.game_template ? `<button class="btn btn-primary btn-sm preview-game-btn" data-id="${a.id}" type="button">🎮 تست بازی</button>` : ''}
+                    <button class="btn btn-outline btn-sm view-attempts-btn" data-id="${a.id}" type="button">پاسخ‌نامه‌ها</button>
                     ${canManage ? `<button class="btn btn-outline btn-sm edit-act-btn" data-id="${a.id}" type="button">ویرایش</button>` : ''}
                     ${canManage ? `<button class="btn btn-danger btn-sm del-act-btn" data-id="${a.id}" type="button">حذف</button>` : ''}
                   </div>
@@ -1317,21 +1187,6 @@
         </table>
       </div>
     `;
-
-    wrap.querySelectorAll('.copy-share-link-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const act = state.activities.find((x) => x.id === Number(btn.dataset.id));
-        if (!act || !act.share_code) return;
-        copyToClipboard(buildActivityPlayUrl(act.share_code), `لینک بازی «${act.title}» کپی شد! برای دانش‌آموزان بفرستید.`);
-      });
-    });
-
-    wrap.querySelectorAll('.open-share-modal-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const act = state.activities.find((x) => x.id === Number(btn.dataset.id));
-        if (act) openShareLinkModal(act);
-      });
-    });
 
     wrap.querySelectorAll('.toggle-active-btn').forEach((btn) => {
       btn.addEventListener('click', async () => {
@@ -1774,9 +1629,6 @@
       document.getElementById('json-preview').classList.add('hidden');
       btn.classList.add('hidden');
       switchSection('activities');
-      if (res.activities && res.activities.length === 1 && res.activities[0].share_code) {
-        openShareLinkModal(res.activities[0]);
-      }
     } catch (err) {
       showJsonErrors(err.errors || [err.message]);
     } finally {
@@ -2251,11 +2103,11 @@
       const { activities } = await AdminAPI.getActivities();
       state.activities = activities || [];
       select.innerHTML =
-        '<option value="">یک بازی یا فعالیت انتخاب کنید...</option>' +
+        '<option value="">یک فعالیت انتخاب کنید...</option>' +
         state.activities
           .map(
             (a) =>
-              `<option value="${a.id}">${esc(a.title)} (${toFaNum((a.public_attempt_count || 0) + (a.attempt_count || 0))} امتیاز)</option>`
+              `<option value="${a.id}">${esc(a.title)} (${toFaNum(a.participant_count)} شرکت‌کننده)</option>`
           )
           .join('');
       if (current && state.activities.some((a) => String(a.id) === current)) {
@@ -2270,142 +2122,64 @@
   async function loadAttemptsForActivity(activityId) {
     const wrap = document.getElementById('admin-attempts-table');
     const csvBtn = document.getElementById('export-csv-btn');
-    const xlsxBtn = document.getElementById('export-public-xlsx-btn');
     state.currentAttemptsData = null;
     csvBtn.classList.add('hidden');
-    if (xlsxBtn) xlsxBtn.classList.add('hidden');
 
     if (!activityId) {
-      wrap.innerHTML = '<div class="empty-state">لطفاً یک بازی یا فعالیت را انتخاب کنید.</div>';
+      wrap.innerHTML = '<div class="empty-state">لطفاً یک فعالیت را انتخاب کنید.</div>';
       return;
     }
 
-    wrap.innerHTML = '<div class="empty-state">در حال دریافت امتیازات و پاسخ‌نامه‌ها...</div>';
+    wrap.innerHTML = '<div class="empty-state">در حال دریافت پاسخ‌نامه‌ها...</div>';
     try {
       const data = await AdminAPI.getAttempts(activityId);
       state.currentAttemptsData = data;
-      const pub = data.public_attempts || [];
-      const school = data.attempts || [];
 
-      if (pub.length === 0 && school.length === 0) {
-        const shareUrl = data.activity && data.activity.share_code ? buildActivityPlayUrl(data.activity.share_code) : '';
+      if (!data.attempts || data.attempts.length === 0) {
         wrap.innerHTML = `
           <div class="empty-state">
             <div class="empty-icon">📭</div>
             <h3>هنوز هیچ دانش‌آموزی در «${esc(data.activity.title)}» شرکت نکرده است</h3>
-            ${shareUrl ? `<p style="margin-top: 8px;">لینک بازی را برای دانش‌آموزان بفرستید: <code dir="ltr">${esc(shareUrl)}</code></p>` : ''}
           </div>
         `;
         return;
       }
 
-      if (pub.length > 0 && xlsxBtn) xlsxBtn.classList.remove('hidden');
-      if (school.length > 0 || pub.length > 0) csvBtn.classList.remove('hidden');
-
-      let html = '';
-
-      if (pub.length > 0) {
-        html += `
-          <div style="margin-bottom: 20px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
-              <h3 style="font-size: 1rem; font-weight: 800; margin: 0;">🏆 امتیازات ثبت‌شده از لینک بازی (${toFaNum(pub.length)} رکورد)</h3>
-              ${data.activity.share_code ? `<span class="badge badge-blue" dir="ltr">کد بازی: ${esc(data.activity.share_code)}</span>` : ''}
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>رتبه</th>
-                    <th>نام دانش‌آموز</th>
-                    <th>کلاس / گروه</th>
-                    <th>امتیاز کسب‌شده</th>
-                    <th>درصد</th>
-                    <th>صحیح</th>
-                    <th>زمان ثبت</th>
-                    <th>عملیات</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${pub
-                    .map((at, idx) => {
-                      const rankLabel = idx === 0 ? '🥇 ۱' : idx === 1 ? '🥈 ۲' : idx === 2 ? '🥉 ۳' : toFaNum(idx + 1);
-                      return `
-                    <tr>
-                      <td><strong>${rankLabel}</strong></td>
-                      <td><strong>${esc(at.student_name)}</strong></td>
-                      <td><span class="badge badge-gray">${esc(at.student_group || '—')}</span></td>
-                      <td><strong>${toFaNum(at.score)}</strong> از ${toFaNum(at.max_score)}</td>
-                      <td><span class="badge ${at.percentage >= 70 ? 'badge-green' : 'badge-amber'}">${toFaNum(at.percentage)}٪</span></td>
-                      <td>${toFaNum(at.correct_count)} از ${toFaNum(at.total_questions)}</td>
-                      <td>${formatDate(at.submitted_at)}</td>
-                      <td>
-                        <button class="btn btn-danger btn-sm del-pub-attempt-btn" data-id="${at.id}" type="button">حذف</button>
-                      </td>
-                    </tr>
-                  `;
-                    })
-                    .join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      }
-
-      if (school.length > 0) {
-        html += `
-          <div>
-            <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 10px;">🏫 پاسخ‌نامه‌های دانش‌آموزان مدرسه‌ای (${toFaNum(school.length)} رکورد)</h3>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>ردیف</th>
-                    <th>نام دانش‌آموز</th>
-                    <th>نام کاربری</th>
-                    <th>کلاس</th>
-                    <th>نمره کسب‌شده</th>
-                    <th>درصد</th>
-                    <th>زمان ارسال</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${school
-                    .map(
-                      (at, idx) => `
-                    <tr>
-                      <td>${toFaNum(idx + 1)}</td>
-                      <td><strong>${esc(at.fullname)}</strong></td>
-                      <td dir="ltr" style="text-align: right;">${esc(at.username)}</td>
-                      <td><span class="badge badge-gray">${esc(at.class_name || '—')}</span></td>
-                      <td><strong>${toFaNum(at.score)}</strong> از ${toFaNum(at.max_score)}</td>
-                      <td><span class="badge ${at.percentage >= 70 ? 'badge-green' : 'badge-amber'}">${toFaNum(at.percentage)}٪</span></td>
-                      <td>${formatDate(at.submitted_at)}</td>
-                    </tr>
-                  `
-                    )
-                    .join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      }
-
-      wrap.innerHTML = html;
-
-      wrap.querySelectorAll('.del-pub-attempt-btn').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          if (!confirm('آیا این رکورد امتیاز حذف شود؟')) return;
-          try {
-            await AdminAPI.deletePublicAttempt(Number(btn.dataset.id));
-            showToast('رکورد امتیاز حذف شد.', 'success');
-            loadAttemptsForActivity(activityId);
-          } catch (err) {
-            showToast(err.message, 'error');
-          }
-        });
-      });
+      csvBtn.classList.remove('hidden');
+      wrap.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ردیف</th>
+                <th>نام دانش‌آموز</th>
+                <th>نام کاربری</th>
+                <th>کلاس</th>
+                <th>نمره کسب‌شده</th>
+                <th>درصد</th>
+                <th>زمان ارسال</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${data.attempts
+                .map(
+                  (at, idx) => `
+                <tr>
+                  <td>${toFaNum(idx + 1)}</td>
+                  <td><strong>${esc(at.fullname)}</strong></td>
+                  <td dir="ltr" style="text-align: right;">${esc(at.username)}</td>
+                  <td><span class="badge badge-gray">${esc(at.class_name || '—')}</span></td>
+                  <td><strong>${toFaNum(at.score)}</strong> از ${toFaNum(at.max_score)}</td>
+                  <td><span class="badge ${at.percentage >= 70 ? 'badge-green' : 'badge-amber'}">${toFaNum(at.percentage)}٪</span></td>
+                  <td>${formatDate(at.submitted_at)}</td>
+                </tr>
+              `
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
     } catch (err) {
       wrap.innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
     }
@@ -2413,34 +2187,19 @@
 
   function exportAttemptsCsv() {
     const data = state.currentAttemptsData;
-    if (!data) return;
-    const pub = data.public_attempts || [];
-    const school = data.attempts || [];
-    if (pub.length === 0 && school.length === 0) return;
+    if (!data || !data.attempts || data.attempts.length === 0) return;
 
-    const header = ['ردیف', 'نام دانش‌آموز', 'کلاس / گروه', 'نوع ورود', 'امتیاز', 'بارم کل', 'درصد', 'زمان ثبت'];
-    const rows = [
-      ...pub.map((a, idx) => [
-        idx + 1,
-        a.student_name,
-        a.student_group || '',
-        'لینک بازی',
-        a.score,
-        a.max_score,
-        `${a.percentage}%`,
-        a.submitted_at,
-      ]),
-      ...school.map((a, idx) => [
-        pub.length + idx + 1,
-        a.fullname,
-        a.class_name || '',
-        'حساب مدرسه',
-        a.score,
-        a.max_score,
-        `${a.percentage}%`,
-        a.submitted_at,
-      ]),
-    ];
+    const header = ['ردیف', 'نام کامل', 'نام کاربری', 'کلاس', 'نمره', 'بارم کل', 'درصد', 'زمان ارسال'];
+    const rows = data.attempts.map((a, idx) => [
+      idx + 1,
+      a.fullname,
+      a.username,
+      a.class_name || '',
+      a.score,
+      a.max_score,
+      `${a.percentage}%`,
+      a.submitted_at,
+    ]);
 
     const csvContent =
       '\uFEFF' +
@@ -2575,17 +2334,14 @@
       const btn = document.getElementById('manual-submit-btn');
       btn.disabled = true;
       try {
-        const res = await AdminAPI.createActivity(payload);
-        showToast('بازی / فعالیت با موفقیت ساخته و منتشر شد!', 'success');
+        await AdminAPI.createActivity(payload);
+        showToast('فعالیت با موفقیت ایجاد و منتشر شد!', 'success');
         document.getElementById('manual-activity-form').reset();
         renderMultiClassPicker('m-classes-picker', []);
         document.getElementById('m-audio-preview').innerHTML = '';
         state.manualQuestions = [createEmptyQuestion('mcq4')];
         renderManualQuestions();
         switchSection('activities');
-        if (res && res.activity && res.activity.share_code) {
-          openShareLinkModal(res.activity);
-        }
       } catch (err) {
         const errs = err.errors || [err.message];
         errBox.innerHTML = `<ul class="error-list">${errs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
@@ -2799,90 +2555,11 @@
       excelClearBtn.addEventListener('click', clearExcelState);
     }
 
-    // Attempts selector, Excel & CSV
+    // Attempts selector & CSV
     document.getElementById('attempts-activity-select').addEventListener('change', (e) => {
       loadAttemptsForActivity(Number(e.target.value));
     });
     document.getElementById('export-csv-btn').addEventListener('click', exportAttemptsCsv);
-    const exportXlsxBtn = document.getElementById('export-public-xlsx-btn');
-    if (exportXlsxBtn) {
-      exportXlsxBtn.addEventListener('click', async () => {
-        const data = state.currentAttemptsData;
-        if (!data || !data.activity) return;
-        exportXlsxBtn.disabled = true;
-        try {
-          const { blob, ext } = await AdminAPI.downloadPublicAttemptsExcel(data.activity.id);
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `scores-${data.activity.share_code || data.activity.id}.${ext}`;
-          a.click();
-          URL.revokeObjectURL(url);
-          showToast('فایل امتیازات دانلود شد.', 'success');
-        } catch (err) {
-          showToast(err.message, 'error');
-        } finally {
-          exportXlsxBtn.disabled = false;
-        }
-      });
-    }
-
-    const teacherQuickCreateBtn = document.getElementById('teacher-quick-create-btn');
-    if (teacherQuickCreateBtn) {
-      teacherQuickCreateBtn.addEventListener('click', () => switchSection('create'));
-    }
-
-    // Share Link Modal events
-    const shareClose = document.getElementById('share-modal-close');
-    const shareDone = document.getElementById('share-modal-done');
-    if (shareClose) shareClose.addEventListener('click', closeShareLinkModal);
-    if (shareDone) shareDone.addEventListener('click', closeShareLinkModal);
-    const shareCopyUrl = document.getElementById('share-modal-copy-url');
-    if (shareCopyUrl) {
-      shareCopyUrl.addEventListener('click', () => {
-        const url = document.getElementById('share-modal-url').value;
-        copyToClipboard(url, 'لینک مستقیم بازی کپی شد!');
-      });
-    }
-    const shareCopyCode = document.getElementById('share-modal-copy-code');
-    if (shareCopyCode) {
-      shareCopyCode.addEventListener('click', () => {
-        const code = document.getElementById('share-modal-code').textContent;
-        copyToClipboard(code, `کد بازی (${code}) کپی شد!`);
-      });
-    }
-    const shareCopyMsg = document.getElementById('share-modal-copy-msg');
-    if (shareCopyMsg) {
-      shareCopyMsg.addEventListener('click', () => {
-        const act = state.shareModalActivity;
-        if (!act) return;
-        const url = buildActivityPlayUrl(act.share_code);
-        const msg =
-          `🎮 دعوت به بازی آموزشی «${act.title}»\n` +
-          `👨‍🏫 طراح: ${state.user ? state.user.fullname : 'معلم'}\n` +
-          `🔗 لینک مستقیم ورود: ${url}\n` +
-          `🔑 کد بازی: ${act.share_code}\n` +
-          `روی لینک بزنید، نام خود را بنویسید، بازی کنید و امتیازتان را ثبت کنید! 🏆`;
-        copyToClipboard(msg, 'متن آماده دعوت‌نامه کپی شد! در شاد/ایتا/تلگرام ارسال کنید.');
-      });
-    }
-    const shareRegen = document.getElementById('share-modal-regen');
-    if (shareRegen) {
-      shareRegen.addEventListener('click', async () => {
-        const act = state.shareModalActivity;
-        if (!act) return;
-        if (!confirm('کد جدید ساخته شود؟ لینک قبلی از کار می‌افتد.')) return;
-        try {
-          const res = await AdminAPI.regenerateShareCode(act.id);
-          act.share_code = res.share_code;
-          openShareLinkModal(act);
-          showToast(res.message || 'لینک جدید ساخته شد.', 'success');
-          loadAdminActivities();
-        } catch (err) {
-          showToast(err.message, 'error');
-        }
-      });
-    }
 
     // Classes Section Events
     document.getElementById('classes-create-form').addEventListener('submit', async (e) => {
@@ -3026,12 +2703,10 @@
       document.getElementById('admin-fullname').textContent = user.fullname;
       const roleTag = document.getElementById('admin-role-tag');
       const brandTitle = document.getElementById('panel-brand-title');
-      const brandSub = document.getElementById('panel-brand-sub');
       if (user.role === 'teacher') {
-        if (roleTag) roleTag.textContent = user.subject ? `معلم • ${user.subject}` : 'معلم';
-        if (brandTitle) brandTitle.textContent = 'پنل اختصاصی معلم';
-        if (brandSub) brandSub.textContent = 'پلتفرم آزاد بازی‌ساز فرنو';
-        document.title = 'پنل معلم — پلتفرم بازی‌ساز آموزشی فرنو';
+        if (roleTag) roleTag.textContent = 'دبیر';
+        if (brandTitle) brandTitle.textContent = 'پنل دبیران سامانه فرنو';
+        document.title = 'پنل دبیران — سامانه آموزشی دبیرستان فرنو';
         document.querySelectorAll('.admin-only-el').forEach((el) => el.classList.add('hidden'));
       } else {
         if (roleTag) roleTag.textContent = 'مدیر کل';
